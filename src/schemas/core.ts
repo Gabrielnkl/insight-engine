@@ -136,6 +136,46 @@ export const actionRequestSchema = z.object({
 });
 export type ActionRequest = z.input<typeof actionRequestSchema>;
 
+export const feedbackMemorySchema = z.object({
+  memoryId: z.string().min(1),
+  content: z.string().min(1),
+  review: memoryReviewSchema.optional(),
+});
+export const feedbackOutcomeSchema = z.object({
+  status: z.enum(["success", "failure", "not_observed"]),
+  summary: z.string(),
+  observedAt: z.string().datetime().optional(),
+});
+export const feedbackActionSchema = z.object({
+  toolName: z.string().min(1),
+  inputSummary: z.string().optional(),
+});
+export const feedbackRecordSchema = z.object({
+  id: z.string().min(1),
+  traceId: z.string().min(1),
+  createdAt: z.string().datetime(),
+  initialObservation: z.string().min(1),
+  retrievedMemories: z.array(feedbackMemorySchema),
+  detectedAssumptions: z.array(z.string()),
+  risks: z.array(riskSchema),
+  decision: decisionResultSchema,
+  executedAction: feedbackActionSchema.optional(),
+  outcome: feedbackOutcomeSchema.optional(),
+});
+export type FeedbackRecord = z.infer<typeof feedbackRecordSchema>;
+export type FeedbackRecordInput = z.input<typeof feedbackRecordSchema>;
+
+export const feedbackEvaluationSchema = z.object({
+  totalRecords: z.number().int().nonnegative(),
+  decisions: z.record(decisionSchema, z.number().int().nonnegative()),
+  risksByCategory: z.record(riskSchema.shape.category, z.number().int().nonnegative()),
+  executedActions: z.number().int().nonnegative(),
+  observedSuccesses: z.number().int().nonnegative(),
+  observedFailures: z.number().int().nonnegative(),
+  outcomesNotObserved: z.number().int().nonnegative(),
+});
+export type FeedbackEvaluation = z.infer<typeof feedbackEvaluationSchema>;
+
 export const insightResultSchema = z.object({
   perception: perceptionResultSchema,
   conditioning: z.array(memoryReviewSchema),
