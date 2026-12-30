@@ -101,6 +101,21 @@ export const dangerInputSchema = z.object({
 });
 export type DangerInput = z.input<typeof dangerInputSchema>;
 
+export const decisionInputSchema = z.object({
+  risks: z.array(riskSchema).default([]),
+  missingInformation: z.array(z.string().min(1)).default([]),
+  informationSufficient: z.boolean().default(false),
+  authorizationGranted: z.boolean().default(false),
+});
+export type DecisionInput = z.input<typeof decisionInputSchema>;
+
+export const decisionResultSchema = z.object({
+  decision: decisionSchema,
+  rationale: z.string().min(1),
+  blockers: z.array(z.string()),
+});
+export type DecisionResult = z.infer<typeof decisionResultSchema>;
+
 export const insightResultSchema = z.object({
   perception: perceptionResultSchema,
   conditioning: z.array(memoryReviewSchema),
