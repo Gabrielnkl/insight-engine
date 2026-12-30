@@ -11,10 +11,20 @@ export const memorySchema = z.object({
 });
 export type Memory = z.infer<typeof memorySchema>;
 
+export const toolInputFieldSchema = z.object({
+  type: z.enum(["string", "number", "integer", "boolean", "object", "array"]),
+  required: z.boolean().default(false),
+});
+export const toolInputSchema = z.object({
+  properties: z.record(z.string(), toolInputFieldSchema).default({}),
+  additionalProperties: z.boolean().default(false),
+});
+export type ToolInputSchema = z.infer<typeof toolInputSchema>;
+
 export const toolSchema = z.object({
   name: z.string().min(1),
   description: z.string().min(1),
-  inputSchema: z.record(z.string(), z.unknown()).optional(),
+  inputSchema: toolInputSchema.optional(),
   impact: z.enum(["low", "medium", "high"]).default("low"),
   requiresConfirmation: z.boolean().default(false),
 });
@@ -115,6 +125,16 @@ export const decisionResultSchema = z.object({
   blockers: z.array(z.string()),
 });
 export type DecisionResult = z.infer<typeof decisionResultSchema>;
+
+export const actionRequestSchema = z.object({
+  decision: decisionSchema,
+  risks: z.array(riskSchema).default([]),
+  toolName: z.string().min(1),
+  input: z.record(z.string(), z.unknown()).default({}),
+  authorizationGranted: z.boolean().default(false),
+  confirmationGranted: z.boolean().default(false),
+});
+export type ActionRequest = z.input<typeof actionRequestSchema>;
 
 export const insightResultSchema = z.object({
   perception: perceptionResultSchema,
