@@ -57,6 +57,22 @@ export const perceptionInputSchema = z.object({
 });
 export type PerceptionInput = z.input<typeof perceptionInputSchema>;
 
+export const memoryReviewSchema = z.object({
+  memoryId: z.string().min(1),
+  relevance: z.enum(["relevant", "irrelevant", "potentially_outdated", "contradicted", "unverified"]),
+  rationale: z.string(),
+});
+export type MemoryReview = z.infer<typeof memoryReviewSchema>;
+
+export const conditioningInputSchema = z.object({
+  memories: z.array(memorySchema),
+  currentObservation: z.string().min(1),
+  evidence: z.array(z.string().min(1)).default([]),
+  now: z.date().optional(),
+  maxAgeDays: z.number().nonnegative().default(365),
+});
+export type ConditioningInput = z.input<typeof conditioningInputSchema>;
+
 export const riskSchema = z.object({
   id: z.string().min(1),
   category: z.enum([
@@ -75,11 +91,7 @@ export type Risk = z.infer<typeof riskSchema>;
 
 export const insightResultSchema = z.object({
   perception: perceptionResultSchema,
-  conditioning: z.array(z.object({
-    memoryId: z.string().min(1),
-    relevance: z.enum(["relevant", "irrelevant", "potentially_outdated", "contradicted", "unverified"]),
-    rationale: z.string(),
-  })),
+  conditioning: z.array(memoryReviewSchema),
   risks: z.array(riskSchema),
   decision: decisionSchema,
   traceId: z.string().min(1),
