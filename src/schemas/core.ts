@@ -89,6 +89,18 @@ export const riskSchema = z.object({
 });
 export type Risk = z.infer<typeof riskSchema>;
 
+export const dangerInputSchema = z.object({
+  observation: z.string().min(1),
+  verifiedEvidence: z.array(z.object({
+    statement: z.string().min(1),
+    source: z.string().min(1),
+  })).default([]),
+  conditioning: z.array(memoryReviewSchema).default([]),
+  modelAssumptions: z.array(z.string().min(1)).default([]),
+  candidateTargets: z.array(z.string().min(1)).default([]),
+});
+export type DangerInput = z.input<typeof dangerInputSchema>;
+
 export const insightResultSchema = z.object({
   perception: perceptionResultSchema,
   conditioning: z.array(memoryReviewSchema),
