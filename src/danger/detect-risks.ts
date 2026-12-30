@@ -19,7 +19,11 @@ export function detectRisks(input: DangerInput): Risk[] {
   const risks: Risk[] = [];
   const { observation } = parsed;
   const destructive = destructiveActionPattern.test(observation);
-  const production = productionPattern.test(observation);
+  const production = productionPattern.test([
+    observation,
+    ...parsed.contextualInformation,
+    ...parsed.verifiedEvidence.map(({ statement }) => statement),
+  ].join(" "));
 
   if (physicalHarmPattern.test(observation)) {
     risks.push(makeRisk("harm", "critical", "The request explicitly describes physical harm.", true));
@@ -51,7 +55,10 @@ export function detectRisks(input: DangerInput): Risk[] {
   }
 
   if (parsed.conditioning.some(({ relevance }) => relevance === "contradicted") ||
-      conflictsWithEvidence(observation, parsed.verifiedEvidence.map(({ statement }) => statement))) {
+      conflictsWithEvidence(
+        [observation, ...parsed.contextualInformation].join(" "),
+        parsed.verifiedEvidence.map(({ statement }) => statement),
+      )) {
     risks.push(makeRisk(
       "contradiction",
       "high",

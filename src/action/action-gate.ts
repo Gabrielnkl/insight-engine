@@ -113,11 +113,13 @@ function validateToolInput(input: Record<string, unknown>, schema: ToolInputSche
 
     const valid = field.type === "integer"
       ? typeof value === "number" && Number.isInteger(value)
-      : field.type === "object"
-        ? typeof value === "object" && value !== null && !Array.isArray(value)
-        : field.type === "array"
-          ? Array.isArray(value)
-          : typeof value === field.type;
+      : field.type === "number"
+        ? typeof value === "number" && Number.isFinite(value)
+        : field.type === "object"
+          ? typeof value === "object" && value !== null && !Array.isArray(value)
+          : field.type === "array"
+            ? Array.isArray(value)
+            : typeof value === field.type;
 
     if (!valid) errors.push(`Field '${name}' must be of type ${field.type}.`);
   }

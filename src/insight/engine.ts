@@ -34,11 +34,15 @@ export class DefaultInsightEngine implements InsightEngine {
 
   async evaluate(input: InsightInput): Promise<InsightResult> {
     const parsed = insightInputSchema.parse(input);
+    const contextualInformation = [
+      ...parsed.contextualInformation,
+      ...contextValuesToStrings(parsed.context.values),
+    ];
     const evidence = parsed.verifiedEvidence.map(({ statement }) => statement);
     const perception = perceive({
       observation: parsed.observation,
       evidence: parsed.verifiedEvidence,
-      context: parsed.contextualInformation,
+      context: contextualInformation,
       modelAssumptions: parsed.modelAssumptions,
       unknowns: parsed.missingInformation,
     });
@@ -46,12 +50,14 @@ export class DefaultInsightEngine implements InsightEngine {
       memories: parsed.memories,
       currentObservation: parsed.observation,
       evidence,
+      contextualInformation,
       now: this.clock(),
       maxAgeDays: this.memoryMaxAgeDays,
     });
     const risks = detectRisks({
       observation: parsed.observation,
       verifiedEvidence: parsed.verifiedEvidence,
+      contextualInformation,
       conditioning,
       modelAssumptions: perception.modelAssumptions,
       candidateTargets: parsed.candidateTargets,
@@ -73,6 +79,23 @@ export class DefaultInsightEngine implements InsightEngine {
       traceId: this.createTraceId(),
     });
   }
+}
+
+function contextValuesToStrings(values: Record<string, unknown>): string[] {
+  const output: string[] = [];
+  for (const [key, value] of Object.entries(values)) {
+    let serialized: string | undefined;
+    if (typeof value === "string") serialized = value;
+    else {
+      try {
+        serialized = JSON.stringify(value);
+      } catch {
+        serialized = undefined;
+      }
+    }
+    if (serialized !== undefined) output.push(`${key}: ${serialized}`);
+  }
+  return output;
 }
 
 /** Optional boundary for future provider-backed interpretation. */

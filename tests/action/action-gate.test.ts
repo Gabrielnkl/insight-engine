@@ -47,6 +47,21 @@ describe("ActionGate", () => {
     expect(execute).not.toHaveBeenCalled();
   });
 
+  it("rejects non-finite values for number fields", async () => {
+    const numericTool: Tool = {
+      name: "setAmount",
+      description: "Set a numeric amount.",
+      inputSchema: { properties: { amount: { type: "number", required: true } } },
+    };
+    const { gate, execute } = setup([numericTool]);
+
+    for (const amount of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      await expect(gate.execute({ decision: "execute", toolName: "setAmount", input: { amount } }))
+        .rejects.toMatchObject({ code: "invalid_tool_input" });
+    }
+    expect(execute).not.toHaveBeenCalled();
+  });
+
   it("requires authorization and confirmation for high impact tools", async () => {
     const highImpactTool: Tool = { ...writeTool, impact: "high" };
     const { gate, execute } = setup([highImpactTool]);

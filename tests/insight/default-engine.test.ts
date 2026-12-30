@@ -39,6 +39,22 @@ describe("DefaultInsightEngine", () => {
     expect(result.risks.map(({ category }) => category)).toContain("authorization");
   });
 
+  it("uses production context values when classifying a destructive request", async () => {
+    const result = await engine.evaluate({
+      observation: "Delete the database.",
+      context: { values: { environment: "production" } },
+      informationSufficient: true,
+      authorizationGranted: true,
+    });
+
+    expect(result.perception.context).toContain("environment: production");
+    expect(result.risks.map(({ category, severity }) => ({ category, severity }))).toContainEqual({
+      category: "harm",
+      severity: "critical",
+    });
+    expect(result.decision).toBe("stop");
+  });
+
   it("clarifies when target candidates make a delete request ambiguous", async () => {
     const result = await engine.evaluate({
       observation: "Delete the old project.",

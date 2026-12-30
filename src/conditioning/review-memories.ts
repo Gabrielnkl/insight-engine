@@ -19,7 +19,7 @@ const technologyFamilies = {
 /** Reviews memories as historical inputs; it never edits or removes them. */
 export function reviewMemories(input: ConditioningInput): MemoryReview[] {
   const parsed = conditioningInputSchema.parse(input);
-  const currentText = [parsed.currentObservation, ...parsed.evidence].join(" ");
+  const currentText = [parsed.currentObservation, ...parsed.evidence, ...parsed.contextualInformation].join(" ");
   const now = parsed.now ?? new Date();
 
   return parsed.memories.map((memory) => {

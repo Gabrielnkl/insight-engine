@@ -98,6 +98,8 @@ if (result.decision === "execute") {
 
 The host must set `informationSufficient` from its own knowledge of the request and required inputs. It defaults to `false`, which leads to `clarify`. A model response must not set `authorizationGranted` or `confirmationGranted`; those values should come from the host's trusted authorization and confirmation path.
 
+Pass relevant agent context through `context.values` or `contextualInformation`. The engine includes it in perception, memory review, and risk checks.
+
 `verifiedEvidence` accepts only records explicitly marked `verified: true`, but the marker itself is not verification. The host is responsible for checking the source before passing that evidence.
 
 ## LLM and tool integration

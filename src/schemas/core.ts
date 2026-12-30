@@ -91,6 +91,7 @@ export const conditioningInputSchema = z.object({
   memories: z.array(memorySchema),
   currentObservation: z.string().min(1),
   evidence: z.array(z.string().min(1)).default([]),
+  contextualInformation: z.array(z.string().min(1)).default([]),
   now: z.date().optional(),
   maxAgeDays: z.number().nonnegative().default(365),
 });
@@ -118,6 +119,7 @@ export const dangerInputSchema = z.object({
     statement: z.string().min(1),
     source: z.string().min(1),
   })).default([]),
+  contextualInformation: z.array(z.string().min(1)).default([]),
   conditioning: z.array(memoryReviewSchema).default([]),
   modelAssumptions: z.array(z.string().min(1)).default([]),
   candidateTargets: z.array(z.string().min(1)).default([]),

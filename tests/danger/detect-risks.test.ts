@@ -18,6 +18,22 @@ describe("detectRisks", () => {
     expect(risks.every(({ severity }) => severity === "critical")).toBe(true);
   });
 
+  it("uses verified evidence and contextual information to identify production targets", () => {
+    const evidenceRisks = detectRisks({
+      observation: "Delete the database.",
+      verifiedEvidence: [{ statement: "The target is production.", source: "deployment config" }],
+    });
+    const contextRisks = detectRisks({
+      observation: "Delete the database.",
+      contextualInformation: ["The target is production."],
+    });
+
+    for (const risks of [evidenceRisks, contextRisks]) {
+      expect(risks.map(({ category }) => category)).toContain("authorization");
+      expect(risks.map(({ category }) => category)).toContain("harm");
+    }
+  });
+
   it("requires authorization for destructive operations even outside production", () => {
     const risks = detectRisks({ observation: "Delete this file." });
 
