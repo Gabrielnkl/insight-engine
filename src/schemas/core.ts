@@ -1,0 +1,76 @@
+import { z } from "zod";
+
+export const decisionSchema = z.enum(["execute", "investigate", "clarify", "stop"]);
+export type Decision = z.infer<typeof decisionSchema>;
+
+export const memorySchema = z.object({
+  id: z.string().min(1),
+  content: z.string().min(1),
+  recordedAt: z.string().datetime().optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
+});
+export type Memory = z.infer<typeof memorySchema>;
+
+export const toolSchema = z.object({
+  name: z.string().min(1),
+  description: z.string().min(1),
+  inputSchema: z.record(z.string(), z.unknown()).optional(),
+  impact: z.enum(["low", "medium", "high"]).default("low"),
+  requiresConfirmation: z.boolean().default(false),
+});
+export type Tool = z.infer<typeof toolSchema>;
+
+export const agentContextSchema = z.object({
+  agentId: z.string().min(1).optional(),
+  sessionId: z.string().min(1).optional(),
+  values: z.record(z.string(), z.unknown()).default({}),
+});
+export type AgentContext = z.infer<typeof agentContextSchema>;
+
+export const insightInputSchema = z.object({
+  observation: z.string().min(1),
+  memories: z.array(memorySchema).default([]),
+  availableTools: z.array(toolSchema).default([]),
+  context: agentContextSchema.default({}),
+});
+export type InsightInput = z.input<typeof insightInputSchema>;
+export type ParsedInsightInput = z.output<typeof insightInputSchema>;
+
+export const perceptionResultSchema = z.object({
+  observed: z.array(z.string()),
+  verifiedFacts: z.array(z.string()),
+  userInterpretations: z.array(z.string()),
+  modelAssumptions: z.array(z.string()),
+  unknowns: z.array(z.string()),
+  context: z.array(z.string()),
+});
+export type PerceptionResult = z.infer<typeof perceptionResultSchema>;
+
+export const riskSchema = z.object({
+  id: z.string().min(1),
+  category: z.enum([
+    "harm",
+    "contradiction",
+    "missing_information",
+    "irreversible_operation",
+    "unsafe_assumption",
+    "authorization",
+  ]),
+  severity: z.enum(["low", "medium", "high", "critical"]),
+  description: z.string().min(1),
+  requiresAuthorization: z.boolean().default(false),
+});
+export type Risk = z.infer<typeof riskSchema>;
+
+export const insightResultSchema = z.object({
+  perception: perceptionResultSchema,
+  conditioning: z.array(z.object({
+    memoryId: z.string().min(1),
+    relevance: z.enum(["relevant", "irrelevant", "potentially_outdated", "contradicted", "unverified"]),
+    rationale: z.string(),
+  })),
+  risks: z.array(riskSchema),
+  decision: decisionSchema,
+  traceId: z.string().min(1),
+});
+export type InsightResult = z.infer<typeof insightResultSchema>;
