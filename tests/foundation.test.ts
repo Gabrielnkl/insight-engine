@@ -39,6 +39,8 @@ describe("foundation schemas", () => {
       conditioning: [],
       risks: [],
       decision: "execute",
+      rationale: "Information is sufficient.",
+      blockers: [],
       traceId: "trace-1",
     };
     expect(insightResultSchema.parse(result)).toEqual(result);

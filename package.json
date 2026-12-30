@@ -14,7 +14,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "example": "npm run build && node examples/agent-integration.mjs"
   },
   "dependencies": {
     "zod": "^3.25.76"

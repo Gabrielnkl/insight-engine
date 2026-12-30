@@ -41,6 +41,17 @@ export const insightInputSchema = z.object({
   observation: z.string().min(1),
   memories: z.array(memorySchema).default([]),
   availableTools: z.array(toolSchema).default([]),
+  verifiedEvidence: z.array(z.object({
+    statement: z.string().min(1),
+    source: z.string().min(1),
+    verified: z.literal(true),
+  })).default([]),
+  contextualInformation: z.array(z.string().min(1)).default([]),
+  modelAssumptions: z.array(z.string().min(1)).default([]),
+  missingInformation: z.array(z.string().min(1)).default([]),
+  candidateTargets: z.array(z.string().min(1)).default([]),
+  informationSufficient: z.boolean().default(false),
+  authorizationGranted: z.boolean().default(false),
   context: agentContextSchema.default({}),
 });
 export type InsightInput = z.input<typeof insightInputSchema>;
@@ -64,6 +75,8 @@ export const perceptionInputSchema = z.object({
     verified: z.literal(true),
   })).default([]),
   context: z.array(z.string().min(1)).default([]),
+  modelAssumptions: z.array(z.string().min(1)).default([]),
+  unknowns: z.array(z.string().min(1)).default([]),
 });
 export type PerceptionInput = z.input<typeof perceptionInputSchema>;
 
@@ -181,6 +194,8 @@ export const insightResultSchema = z.object({
   conditioning: z.array(memoryReviewSchema),
   risks: z.array(riskSchema),
   decision: decisionSchema,
+  rationale: z.string().min(1),
+  blockers: z.array(z.string()),
   traceId: z.string().min(1),
 });
 export type InsightResult = z.infer<typeof insightResultSchema>;

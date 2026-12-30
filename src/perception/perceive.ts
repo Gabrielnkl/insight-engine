@@ -24,8 +24,8 @@ export function perceive(input: PerceptionInput): PerceptionResult {
     observed,
     verifiedFacts: parsed.evidence.map(({ statement }) => statement),
     userInterpretations: interpretations,
-    modelAssumptions: [],
-    unknowns: [],
+    modelAssumptions: parsed.modelAssumptions,
+    unknowns: parsed.unknowns,
     context: parsed.context,
   });
 }
