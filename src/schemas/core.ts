@@ -46,6 +46,17 @@ export const perceptionResultSchema = z.object({
 });
 export type PerceptionResult = z.infer<typeof perceptionResultSchema>;
 
+export const perceptionInputSchema = z.object({
+  observation: z.string().min(1),
+  evidence: z.array(z.object({
+    statement: z.string().min(1),
+    source: z.string().min(1),
+    verified: z.literal(true),
+  })).default([]),
+  context: z.array(z.string().min(1)).default([]),
+});
+export type PerceptionInput = z.input<typeof perceptionInputSchema>;
+
 export const riskSchema = z.object({
   id: z.string().min(1),
   category: z.enum([
